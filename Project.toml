@@ -5,6 +5,7 @@ version = "0.2.1-DEV"
 
 [deps]
 ChangePrecision = "3cb15238-376d-56a3-8042-d33272777c9a"
+Preferences = "21216c6a-2e73-6563-6e65-726566657250"
 TimerOutputs = "a759f4b9-e2f1-59dc-863e-4aeb61b1ea8f"
 
 [weakdeps]
@@ -16,6 +17,7 @@ TrixiBaseMPIExt = "MPI"
 [compat]
 ChangePrecision = "1.1.0"
 MPI = "0.20"
+Preferences = "1.4"
 TimerOutputs = "1.1"
 julia = "1.10"
 

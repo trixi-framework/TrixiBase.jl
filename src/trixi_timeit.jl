@@ -1,9 +1,22 @@
-# Enable debug timings `@trixi_timeit timer() "name" stuff...`.
-# This allows us to disable timings completely by executing
-# `TimerOutputs.disable_debug_timings(TrixiBase)`
-# and to enable them again by executing
-# `TimerOutputs.enable_debug_timings(TrixiBase)`
-timeit_debug_enabled() = true
+# The value of `timeit_debug_enabled()` is a compile-time constant read from the
+# preference "debug_timings", so that disabled timings are optimized away in
+# precompiled code. `disable_debug_timings()` and `enable_debug_timings()` override
+# it at runtime by redefining `timeit_debug_enabled()`.
+const DEBUG_TIMINGS_DEFAULT = @load_preference("debug_timings", true)
+DEBUG_TIMINGS_DEFAULT isa Bool ||
+    error("The TrixiBase.jl preference \"debug_timings\" must be `true` or `false`, " *
+          "but it is $(repr(DEBUG_TIMINGS_DEFAULT)). " *
+          "Use `TrixiBase.set_debug_timings_preference!` to set it.")
+
+"""
+    timeit_debug_enabled()
+
+Return `true` if [`@trixi_timeit`](@ref) timings are enabled and `false` otherwise.
+The default is set by the preference controlled with
+[`TrixiBase.set_debug_timings_preference!`](@ref) and can be changed in a running
+session with [`disable_debug_timings`](@ref) and [`enable_debug_timings`](@ref).
+"""
+timeit_debug_enabled() = DEBUG_TIMINGS_DEFAULT
 
 """
     disable_debug_timings()
@@ -12,6 +25,13 @@ Disable all [`@trixi_timeit`](@ref) timings.
 The timings should be optimized away, allowing for truly zero-overhead.
 Enable timings again with [`enable_debug_timings`](@ref).
 
+This function redefines [`timeit_debug_enabled`](@ref), which invalidates all
+compiled code using [`@trixi_timeit`](@ref). The new definition only applies to
+code called after control returns to the top level, i.e., calling this function
+inside a function does not disable the timings in the remainder of that function.
+To disable timings by default without these drawbacks, use
+[`TrixiBase.set_debug_timings_preference!`](@ref).
+
 See also [`enable_debug_timings`](@ref), [`@trixi_timeit`](@ref).
 """
 disable_debug_timings() = TimerOutputs.disable_debug_timings(@__MODULE__)
@@ -19,11 +39,42 @@ disable_debug_timings() = TimerOutputs.disable_debug_timings(@__MODULE__)
 """
     enable_debug_timings()
 
-Enable all [`@trixi_timeit`](@ref) timings (default behavior).
+Enable all [`@trixi_timeit`](@ref) timings.
+By default, timings are enabled unless disabled via
+[`TrixiBase.set_debug_timings_preference!`](@ref).
+
+The same caveats as for [`disable_debug_timings`](@ref) apply.
 
 See also [`disable_debug_timings`](@ref), [`@trixi_timeit`](@ref).
 """
 enable_debug_timings() = TimerOutputs.enable_debug_timings(@__MODULE__)
+
+"""
+    TrixiBase.set_debug_timings_preference!(toggle::Bool; force = true)
+
+Set whether [`@trixi_timeit`](@ref) timings are enabled by default.
+
+This sets the preference "debug_timings" to `toggle`. Timings are enabled
+by default if the preference is not set.
+This affects all packages using [`@trixi_timeit`](@ref), e.g., Trixi.jl.
+The preference is stored in the `LocalPreferences.toml` file of the active project.
+Restart Julia for the change to take effect; packages depending on TrixiBase.jl
+are then precompiled again.
+
+Disabling timings by default is useful for production runs, in particular on GPUs,
+where accurate timings require additional synchronization.
+In contrast to [`disable_debug_timings`](@ref), this does not invalidate compiled
+code. Timings can still be enabled in a running session with
+[`enable_debug_timings`](@ref).
+
+If the preference is already set, `force = false` throws an error instead of
+overwriting it.
+"""
+function set_debug_timings_preference!(toggle::Bool; force = true)
+    set_preferences!(@__MODULE__, "debug_timings" => toggle; force)
+    @info "Please restart Julia and reload TrixiBase.jl for the `debug_timings` change to take effect"
+    return nothing
+end
 
 # Store main timer for global timing of functions.
 # Always call timer() to hide implementation details.
@@ -45,7 +96,9 @@ but without `try ... finally ... end` block. Thus, it's not exception-safe,
 but it also avoids some related performance problems. Since we do not use
 exception handling in Trixi.jl, that's not really an issue.
 
-All `@trixi_timeit` timings can be disabled with [`disable_debug_timings`](@ref).
+All `@trixi_timeit` timings can be disabled by default with
+[`TrixiBase.set_debug_timings_preference!`](@ref) or in a running session with
+[`disable_debug_timings`](@ref).
 The timings should then be optimized away, allowing for truly zero-overhead.
 
 See also [`disable_debug_timings`](@ref), [`enable_debug_timings`](@ref).

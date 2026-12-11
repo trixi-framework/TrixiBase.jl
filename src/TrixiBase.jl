@@ -1,6 +1,7 @@
 module TrixiBase
 
 using ChangePrecision: ChangePrecision
+using Preferences: @load_preference, set_preferences!
 using TimerOutputs: TimerOutput, TimerOutputs
 
 include("mpi.jl")
