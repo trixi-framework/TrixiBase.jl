@@ -15,7 +15,8 @@
         TrixiBase.SerialBackend(),
         TrixiBase.PolyesterBackend(),
         TrixiBase.ThreadsDynamicBackend(),
-        TrixiBase.ThreadsStaticBackend()
+        TrixiBase.ThreadsStaticBackend(),
+        KernelAbstractions.CPU()
     ]
         # Test that each iteration is executed exactly once.
         result = zeros(Int, 100)

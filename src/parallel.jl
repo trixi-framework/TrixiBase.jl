@@ -46,6 +46,7 @@ Possible parallelization backends are:
   to be loaded)
 - [`TrixiBase.ThreadsDynamicBackend`](@ref) to use `Threads.@threads :dynamic`
 - [`TrixiBase.ThreadsStaticBackend`](@ref) to use `Threads.@threads :static`
+- Any `KernelAbstractions.Backend` to execute the loop as a GPU kernel
 
 Other packages can add methods for their own backend types.
 

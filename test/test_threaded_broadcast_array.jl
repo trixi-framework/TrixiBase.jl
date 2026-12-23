@@ -10,7 +10,8 @@ end
         TrixiBase.SerialBackend(),
         TrixiBase.PolyesterBackend(),
         TrixiBase.ThreadsDynamicBackend(),
-        TrixiBase.ThreadsStaticBackend()
+        TrixiBase.ThreadsStaticBackend(),
+        KernelAbstractions.CPU()
     ]
         A = ThreadedBroadcastArray(ones(3, 3), parallelization_backend = backend)
         B = ones(3, 3)
