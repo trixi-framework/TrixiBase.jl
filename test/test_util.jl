@@ -3,6 +3,5 @@
 using Test: @test, @test_throws, @testset, @inferred
 using TrixiTest: @trixi_test_nowarn, @trixi_testset
 using TrixiBase
-# Load the package extensions for the threading backends.
-using KernelAbstractions: KernelAbstractions
+# Load the package extension for `PolyesterBackend`.
 using Polyester: Polyester

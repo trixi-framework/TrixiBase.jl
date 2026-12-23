@@ -9,18 +9,15 @@ Preferences = "21216c6a-2e73-6563-6e65-726566657250"
 TimerOutputs = "a759f4b9-e2f1-59dc-863e-4aeb61b1ea8f"
 
 [weakdeps]
-KernelAbstractions = "63c18a36-062a-441e-b654-da1e3ab1ce7c"
 MPI = "da04e1cc-30fd-572f-bb4f-1f8673147195"
 Polyester = "f517fe37-dbe3-4b94-8317-1923a5111588"
 
 [extensions]
-TrixiBaseKernelAbstractionsExt = "KernelAbstractions"
 TrixiBaseMPIExt = "MPI"
 TrixiBasePolyesterExt = "Polyester"
 
 [compat]
 ChangePrecision = "1.1.0"
-KernelAbstractions = "0.9, 0.10"
 MPI = "0.20"
 Polyester = "0.7.10"
 Preferences = "1.4"
@@ -28,6 +25,5 @@ TimerOutputs = "1.1"
 julia = "1.10"
 
 [extras]
-KernelAbstractions = "63c18a36-062a-441e-b654-da1e3ab1ce7c"
 MPI = "da04e1cc-30fd-572f-bb4f-1f8673147195"
 Polyester = "f517fe37-dbe3-4b94-8317-1923a5111588"
