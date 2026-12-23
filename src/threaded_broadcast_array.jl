@@ -75,9 +75,13 @@ function Base.copyto!(dest::ThreadedBroadcastArray, src::AbstractArray)
         end
     else
         # Dual-iterator implementation.
-        parallel_foreach(zip(eachindex(dest), eachindex(src)),
-                         dest.parallelization_backend) do (Idest, Isrc)
-            @inbounds dest.array[Idest] = src[Isrc]
+        # Threaded loops don't support `zip`, so we loop over the linear index instead.
+        length(src) <= length(dest) || throw(BoundsError(dest, length(src)))
+
+        indices_src = eachindex(src)
+        parallel_foreach(Base.OneTo(length(src)), dest.parallelization_backend) do i
+            I = indices_src[i]
+            @inbounds dest.array[i] = src[I]
         end
     end
 

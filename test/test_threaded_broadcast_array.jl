@@ -76,6 +76,17 @@ end
         C = convert(typeof(A), B)
         @test typeof(C) == typeof(A)
         @test parent(C) == B
+
+        # Test sources with a different index style than the wrapped array.
+        C = reshape(collect(1.0:9.0), 3, 3)
+        copyto!(A, transpose(C))
+        @test parent(A) == transpose(C)
+
+        # As for regular arrays, the source can be shorter, but not longer.
+        A .= 0
+        copyto!(A, transpose(C[1:2, 1:2]))
+        @test vec(parent(A)) == [1, 4, 2, 5, 0, 0, 0, 0, 0]
+        @test_throws BoundsError copyto!(A, transpose(ones(4, 4)))
     end
 
     # Test that these operations all use the correct backend.
